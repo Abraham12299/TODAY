@@ -116,9 +116,11 @@ const Firebase = {
     }
     return snap.data();
   },
-  async updateMe(patch) {
-    if (!this.currentUser) throw new Error('Not signed in');
-    return fbDb.collection('users').doc(this.currentUser.uid).update(patch);
+  async updateMe(patch) { 
+      /* ── Upload an image file to ImgBB and return the URL ── */
+  async uploadImage(file, maxSize = 800) {
+    return await uploadToImgBB(file, maxSize);
+
   },
 
   // ── ROLE CHECKS ──────────────────────────────────────────
