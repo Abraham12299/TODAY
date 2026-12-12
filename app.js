@@ -868,6 +868,14 @@ function winPct(s){ return s.played ? Math.round(s.wins/s.played*100) : 0; }
 function stars(r){ return '<span class="star">★</span> ' + r.toFixed(1); }
 function statusDot(a){ return a === 'on' ? 'dot--on' : a === 'soon' ? 'dot--soon' : 'dot--off'; }
 
+/* ── Renders Pro and Coach badges next to a name ── */
+function roleBadges(u) {
+  if (!u) return '';
+  const out = [];
+  if (u.isPro) out.push('<span class="badge badge--pro" style="font-size:9px;padding:2px 7px">PRO</span>');
+  if (u.role === 'coach') out.push('<span class="badge badge--coach" style="font-size:9px;padding:2px 7px">COACH</span>');
+  return out.join(' ');
+}
 /* ── RUBIX BADGE HELPERS ──
    Used to render Pro Player and Coach badges inline next to names.
    Add wherever you output a user's name: `${u.name} ${roleBadges(u)}`. */
