@@ -1032,16 +1032,16 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
 .verify-pending{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;
   background:#FFF3DE;margin-bottom:14px}
 
-::selection{background:rgba(216,255,61,.3)}
-
 /* ============================================================
-   IMGBB + RESPONSIVE ADDITIONS  (safe to append at end)
+   RUBIX ADDITIONS — paste at the bottom of styles.css
    ============================================================ */
 
-/* ── Leaflet map container ── */
+/* ── Real Leaflet map container ── */
 #leaflet-map {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   background: #E8EDE6;
   z-index: 1;
 }
@@ -1053,7 +1053,26 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   margin: 4px;
 }
 
-/* ── Badges: Pro Player (gold) and Coach (purple) ── */
+/* ── "Locate me" floating button ── */
+.map-locate {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(10,18,32,.18);
+  display: grid;
+  place-items: center;
+  z-index: 1100;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+.map-locate:active { transform: scale(.9); }
+
+/* ── Pro Player badge (gold) ── */
 .badge--pro {
   background: linear-gradient(140deg, #FFD770, #FFB020);
   color: #3A2500;
@@ -1062,6 +1081,7 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
 }
 .badge--pro::before { content: '★'; margin-right: 4px; font-size: 11px; }
 
+/* ── Coach badge (purple) ── */
 .badge--coach {
   background: linear-gradient(140deg, #A78BFA, #6D28D9);
   color: #fff;
@@ -1070,22 +1090,7 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
 }
 .badge--coach::before { content: '🎾'; margin-right: 4px; font-size: 10px; }
 
-/* ── Google sign-in button ── */
-.google-btn {
-  display: flex; align-items: center; justify-content: center;
-  gap: 12px; padding: 16px 20px;
-  background: #fff; color: #1F1F1F;
-  border-radius: 20px; font-size: 15px; font-weight: 700;
-  letter-spacing: -.01em;
-  box-shadow: 0 6px 20px rgba(10,18,32,.18);
-  transition: transform .15s, box-shadow .15s;
-  width: 100%;
-}
-.google-btn:active { transform: scale(.97); }
-.google-btn:hover { box-shadow: 0 10px 26px rgba(10,18,32,.24); }
-.google-btn svg { width: 22px; height: 22px; flex: 0 0 auto; }
-
-/* ── Real-time chat image bubble ── */
+/* ── Chat image bubble ── */
 .msg__image {
   margin-top: 8px;
   border-radius: 12px;
@@ -1099,7 +1104,7 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   height: auto;
 }
 
-/* ── FIX: verify-card was missing (used in screenTourney) ── */
+/* ── Missing CSS fixes (found in audit) ── */
 .verify-card {
   background: #fff;
   border-radius: 20px;
@@ -1107,15 +1112,13 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   margin-bottom: 14px;
   box-shadow: var(--shadow);
 }
-
-/* ── FIX: verify-pending icon was missing ── */
 .verify-pending__ico {
   font-size: 20px;
   flex: 0 0 auto;
   line-height: 1;
 }
 
-/* ── Responsive: make the phone shell fluid on ANY device ── */
+/* ── Responsive: any phone ── */
 @media (max-width: 480px) {
   .phone {
     width: 100vw;
@@ -1131,7 +1134,7 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   .tab svg { width: 18px; height: 18px; }
 }
 
-/* ── Tablets: widen slightly but keep phone feel ── */
+/* ── Tablets ── */
 @media (min-width: 481px) and (max-width: 768px) {
   .phone {
     width: min(560px, 100vw);
@@ -1143,24 +1146,24 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   body { overflow: hidden; }
 }
 
-/* ── Landscape phone: adjust sheet height ── */
+/* ── Landscape phone ── */
 @media (max-height: 480px) and (orientation: landscape) {
   .sheet { height: 65%; }
   .onboard-wrap { padding-top: 14px; }
 }
 
-/* ── Notch-safe bottom padding for tab bar ── */
+/* ── Notch-safe ── */
 .tabs {
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
 }
 
-/* ── Fluid type scale so large phones read well ── */
+/* ── Fluid type ── */
 @media (min-width: 400px) {
   .hdr__title { font-size: clamp(24px, 5vw, 28px); }
   .gate__title { font-size: clamp(30px, 7vw, 36px); }
 }
 
-/* ── Prevent double-tap zoom on interactive elements ── */
+/* ── No double-tap zoom ── */
 button, .chip, .slot, .tab, .entry-card {
   touch-action: manipulation;
 }
