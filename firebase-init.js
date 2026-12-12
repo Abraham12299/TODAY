@@ -55,7 +55,7 @@ function imageToDataUrl(file, maxSize = 400) {
    Free tier: 32 MB per image, ~100 images/day.
    Get an API key at https://api.imgbb.com/ (sign up → API).
    Replace the placeholder below with your real key. */
-const IMGBB_API_KEY = 'YOUR_IMGBB_API_KEY_HERE';
+const IMGBB_API_KEY = 'df79aab55ea34c1daeeb7095f5753aa2';
 
 async function uploadToImgBB(file, maxSize = 800) {
   // 1. Downscale first so we never hit the 32 MB limit
