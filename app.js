@@ -5977,3 +5977,112 @@ render();
 /* ════════════════════════════════════════════════════════════
    END OF SESSION 5 · END OF app.js
    ════════════════════════════════════════════════════════════ */
+/* ============================================================
+   FIREBASE AUTH BRIDGE
+   ────────────────────────────────────────────────────────────
+   This runs whenever Firebase reports a signed-in/signed-out state.
+   It hydrates the app's local `me` user from Firestore and triggers
+   the correct screen (onboarding vs discover).
+   ============================================================ */
+window.onFirebaseAuthChanged = async (user, userDoc) => {
+  if (!window.Firebase) return;
+
+  if (user && userDoc) {
+    const me = getMe();
+
+    // Copy Firestore data into the local `me` object
+    me.firebaseUid        = user.uid;
+    me.email              = user.email;
+    me.name               = userDoc.name || user.displayName || '';
+    me.initials           = (me.name || '? ?').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    me.avatarDataUrl      = user.photoURL || userDoc.photoURL || null;
+    me.role               = userDoc.role || 'player';
+    me.profileComplete    = userDoc.profileComplete === true;
+    me.wallet             = userDoc.wallet != null ? userDoc.wallet : 24.50;
+    me.isPro              = userDoc.isPro === true;
+    me.level              = userDoc.level || '3.5';
+    me.city               = userDoc.city || '';
+    me.region             = userDoc.region || 'Greater Accra';
+
+    // If super admin / editor, also register them in the ADMINS array
+    if (me.role === 'admin' || me.role === 'editor') {
+      let existing = ADMINS.find(a => a.id === user.uid);
+      if (!existing) {
+        existing = {
+          id: user.uid,
+          email: user.email,
+          name: me.name,
+          initials: me.initials,
+          role: me.role,
+          avatarDataUrl: me.avatarDataUrl,
+          profileComplete: me.profileComplete,
+        };
+        ADMINS.push(existing);
+      }
+      SESSION.adminId = user.uid;
+    }
+
+    SESSION.mode = 'player';
+
+    // Decide where to land
+    if (!me.profileComplete) {
+      state.onboardRole = 'player';
+      state.onboardStep = 1;
+      state.onboardDraft = blankDraft();
+      state.onboardDraft.name = me.name;
+      nav.stack = [{ screen: 'onboarding', params: {}, title: '' }];
+    } else {
+      nav.stack = [];
+      nav.tab = 'discover';
+    }
+    render();
+  } else {
+    // Signed out → back to gate
+    SESSION.mode = null;
+    SESSION.adminId = null;
+    nav.stack = [];
+    nav.tab = 'discover';
+    render();
+  }
+};
+
+/* ── Add the Google sign-in click handler ──
+   It's a small extra listener on top of your existing event bus,
+   so it doesn't interfere with anything. */
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest('[data-act="google-signin"]');
+  if (!btn) return;
+  try {
+    btn.disabled = true;
+    btn.innerHTML = '<span>Signing in…</span>';
+    await Firebase.signInWithGoogle();
+    // onFirebaseAuthChanged fires automatically
+  } catch (err) {
+    btn.disabled = false;
+    btn.innerHTML = '<span>Continue with Google</span>';
+    toast('Sign-in failed. Check your connection.');
+    console.error(err);
+  }
+});
+
+/* ── Listen for map pin clicks (dispatched by initLeafletMap) ── */
+document.addEventListener('rubix-map-pin', (e) => {
+  const { act, id } = e.detail;
+  document.dispatchEvent(new MouseEvent('click', {
+    bubbles: true,
+    target: document.body,
+  }));
+  // Simpler: just call the same action as if the user clicked a row
+  const fake = document.createElement('div');
+  fake.dataset.act = act;
+  fake.dataset.id = id;
+  document.body.appendChild(fake);
+  fake.click();
+  fake.remove();
+});
+
+/* ── Bootstrap: final render ──
+   This is what makes the app actually appear. If you already have a
+   `render()` call at the very bottom, don't add another one — just
+   make sure `render()` is called once after all setup. */
+render();
