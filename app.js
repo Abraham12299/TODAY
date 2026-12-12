@@ -1380,8 +1380,7 @@ function discoverRow(item){
     return '<div class="row" data-act="player" data-id="'+u.id+'">'+
       avatarHTML(u, 'av--sm')+
       '<div class="row__main">'+
-        '<div class="row__title">'+u.name+'<span class="lvl">'+u.level+'</span>'+(u.role==='coach'?'<span class="badge badge--soft" style="font-size:8px;padding:2px 6px">COACH</span>':'')+'</div>'+
-        '<div class="row__sub"><span class="dot '+statusDot(u.avail)+'"></span>'+u.status+' · '+u.dist+' m</div>'+
+'<div class="row__title">'+u.name+roleBadges(u)+'<span class="lvl">'+u.level+'</span></div>'+        '<div class="row__sub"><span class="dot '+statusDot(u.avail)+'"></span>'+u.status+' · '+u.dist+' m</div>'+
       '</div>'+
       '<button class="btn btn--sm '+(sent?'is-sent':'btn--primary')+'" data-act="request" data-id="'+u.id+'">'+(sent?'Sent · $'+PRICES.requestPlayer:'Wave')+'</button>'+
     '</div>';
