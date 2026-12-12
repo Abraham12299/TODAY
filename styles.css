@@ -1035,7 +1035,7 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
 ::selection{background:rgba(216,255,61,.3)}
 
 /* ============================================================
-   FIREBASE + RESPONSIVE ADDITIONS  (safe to append at end)
+   IMGBB + RESPONSIVE ADDITIONS  (safe to append at end)
    ============================================================ */
 
 /* ── Leaflet map container ── */
@@ -1045,7 +1045,6 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   background: #E8EDE6;
   z-index: 1;
 }
-/* Hide default Leaflet attribution so it doesn't clash with sheet */
 #leaflet-map .leaflet-control-attribution {
   font-size: 9px;
   background: rgba(255,255,255,.7);
@@ -1071,7 +1070,7 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
 }
 .badge--coach::before { content: '🎾'; margin-right: 4px; font-size: 10px; }
 
-/* ── Google sign-in button (used on entry gate) ── */
+/* ── Google sign-in button ── */
 .google-btn {
   display: flex; align-items: center; justify-content: center;
   gap: 12px; padding: 16px 20px;
