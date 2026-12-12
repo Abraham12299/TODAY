@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Leaflet: free OpenStreetMap tiles -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
   <div class="phone" id="phone">
@@ -17,48 +20,28 @@
     <nav id="tabs" class="tabs"></nav>
     <div id="layer"></div>
 
-    <!-- Global hidden file inputs (single instance) -->
+    <!-- Global hidden file inputs -->
     <input type="file" id="avatar-file" accept="image/*" capture="user" hidden>
     <input type="file" id="cover-file"  accept="image/*" hidden>
     <input type="file" id="post-image-file" accept="image/*" hidden>
   </div>
-    <!-- ────────────────────────────────────────────────────────
-       FIREBASE SDKs + LEAFLET + FIREBASE INIT
-       These must load BEFORE app.js so window.Firebase exists.
+
+  <!-- ────────────────────────────────────────────────────────
+       LOAD ORDER MATTERS. Do not reorder these scripts.
        ──────────────────────────────────────────────────────── -->
 
-  <!-- Firebase compat SDK (global firebase.* works with your existing code) -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
-
-  <!-- Leaflet — free OpenStreetMap tiles -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-  <!-- Our Firebase bridge — MUST come before app.js -->
-  <script src="firebase-init.js"></script>
-
-  <!-- The app itself -->
-    <!-- ────────────────────────────────────────────────────────
-       FIREBASE SDKs + LEAFLET + IMGBB + FIREBASE INIT
-       These must load BEFORE app.js so window.Firebase exists.
-       ──────────────────────────────────────────────────────── -->
-
-  <!-- Firebase compat SDK (global firebase.* works with your existing code) -->
+  <!-- 1. Firebase SDKs (compat so global firebase.* works) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
-  <!-- Leaflet — free OpenStreetMap tiles (latest stable 1.9.4) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- 2. Leaflet (real map library) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Our Firebase + ImgBB bridge — MUST come before app.js -->
+  <!-- 3. Firebase bridge — must load before app.js -->
   <script src="firebase-init.js"></script>
 
-  <!-- The app itself -->
+  <!-- 4. The app -->
   <script src="app.js"></script>
 </body>
 </html>
