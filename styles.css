@@ -1033,3 +1033,135 @@ textarea.form-input{resize:none;min-height:88px;line-height:1.5;font-family:inhe
   background:#FFF3DE;margin-bottom:14px}
 
 ::selection{background:rgba(216,255,61,.3)}
+
+/* ============================================================
+   FIREBASE + RESPONSIVE ADDITIONS  (safe to append at end)
+   ============================================================ */
+
+/* ── Leaflet map container ── */
+#leaflet-map {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  background: #E8EDE6;
+  z-index: 1;
+}
+/* Hide default Leaflet attribution so it doesn't clash with sheet */
+#leaflet-map .leaflet-control-attribution {
+  font-size: 9px;
+  background: rgba(255,255,255,.7);
+  padding: 1px 6px;
+  border-radius: 8px;
+  margin: 4px;
+}
+
+/* ── Badges: Pro Player (gold) and Coach (purple) ── */
+.badge--pro {
+  background: linear-gradient(140deg, #FFD770, #FFB020);
+  color: #3A2500;
+  border: 1px solid rgba(255,176,32,.4);
+  box-shadow: 0 2px 8px rgba(255,176,32,.32);
+}
+.badge--pro::before { content: '★'; margin-right: 4px; font-size: 11px; }
+
+.badge--coach {
+  background: linear-gradient(140deg, #A78BFA, #6D28D9);
+  color: #fff;
+  border: 1px solid rgba(139,92,246,.4);
+  box-shadow: 0 2px 8px rgba(139,92,246,.32);
+}
+.badge--coach::before { content: '🎾'; margin-right: 4px; font-size: 10px; }
+
+/* ── Google sign-in button (used on entry gate) ── */
+.google-btn {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; padding: 16px 20px;
+  background: #fff; color: #1F1F1F;
+  border-radius: 20px; font-size: 15px; font-weight: 700;
+  letter-spacing: -.01em;
+  box-shadow: 0 6px 20px rgba(10,18,32,.18);
+  transition: transform .15s, box-shadow .15s;
+  width: 100%;
+}
+.google-btn:active { transform: scale(.97); }
+.google-btn:hover { box-shadow: 0 10px 26px rgba(10,18,32,.24); }
+.google-btn svg { width: 22px; height: 22px; flex: 0 0 auto; }
+
+/* ── Real-time chat image bubble ── */
+.msg__image {
+  margin-top: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  max-width: 240px;
+  background: #EFF2EC;
+}
+.msg__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── FIX: verify-card was missing (used in screenTourney) ── */
+.verify-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+/* ── FIX: verify-pending icon was missing ── */
+.verify-pending__ico {
+  font-size: 20px;
+  flex: 0 0 auto;
+  line-height: 1;
+}
+
+/* ── Responsive: make the phone shell fluid on ANY device ── */
+@media (max-width: 480px) {
+  .phone {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  body { overflow: hidden; }
+  .hdr { padding: 14px 16px 10px; }
+  .pad { padding: 0 14px 24px; }
+  .tab { font-size: 8.5px; }
+  .tab svg { width: 18px; height: 18px; }
+}
+
+/* ── Tablets: widen slightly but keep phone feel ── */
+@media (min-width: 481px) and (max-width: 768px) {
+  .phone {
+    width: min(560px, 100vw);
+    height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  body { overflow: hidden; }
+}
+
+/* ── Landscape phone: adjust sheet height ── */
+@media (max-height: 480px) and (orientation: landscape) {
+  .sheet { height: 65%; }
+  .onboard-wrap { padding-top: 14px; }
+}
+
+/* ── Notch-safe bottom padding for tab bar ── */
+.tabs {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Fluid type scale so large phones read well ── */
+@media (min-width: 400px) {
+  .hdr__title { font-size: clamp(24px, 5vw, 28px); }
+  .gate__title { font-size: clamp(30px, 7vw, 36px); }
+}
+
+/* ── Prevent double-tap zoom on interactive elements ── */
+button, .chip, .slot, .tab, .entry-card {
+  touch-action: manipulation;
+}
