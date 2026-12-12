@@ -1011,7 +1011,91 @@ function downscaleImage(dataUrl, maxW, quality, cb){
 /* ============================================================
    MAP SVG
    ============================================================ */
-function mapSVG(){
+/* ── Leaflet map init (real OpenStreetMap) ──
+   Replaces the fake SVG map. Uses the same PINS array. */
+let _rubixMap = null;
+function initLeafletMap(pins, filter) {
+  if (!window.L) return null; // Leaflet not loaded
+  const el = document.getElementById('leaflet-map');
+  if (!el) return null;
+
+  // If a map already exists, tear it down before re-creating
+  if (_rubixMap) { _rubixMap.remove(); _rubixMap = null; }
+
+  // Center: Accra, Ghana
+  _rubixMap = L.map('leaflet-map', {
+    center: [5.6037, -0.1870],
+    zoom: 13,
+    zoomControl: false,
+    attributionControl: true,
+  });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '© OpenStreetMap',
+  }).addTo(_rubixMap);
+
+  // Convert the app's x/y (%) pins to real lat/lng around Accra
+  const CENTER = { lat: 5.6037, lng: -0.1870 };
+  const RADIUS_KM = 8;
+  function toLatLng(p) {
+    const lat = CENTER.lat - (p.y/100 - 0.5) * (2 * RADIUS_KM / 111);
+    const lng = CENTER.lng + (p.x/100 - 0.5) * (2 * RADIUS_KM / 110.5);
+    return [lat, lng];
+  }
+
+  // Filter pins by the active chip
+  const visible = pins.filter(p =>
+    filter === 'all' ||
+    p.type === (filter === 'players' ? 'player' : filter === 'courts' ? 'court' : 'club'));
+
+  visible.forEach(pin => {
+    const [lat, lng] = toLatLng(pin);
+    let iconHtml = '🎾';
+    if (pin.type === 'player') {
+      const u = userById(pin.id);
+      if (u) {
+        const src = u.avatarDataUrl || img(u.id + '-' + u.photo, 80, 80);
+        iconHtml = '<img src="'+src+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';
+      }
+    } else if (pin.type === 'club') {
+      iconHtml = '👥';
+    }
+    const bg = pin.type === 'player'
+      ? 'linear-gradient(140deg,hsl(var(--h,158) 78% 58%),hsl(208 72% 42%))'
+      : pin.type === 'court' ? '#0A1220' : '#FF8A3D';
+    const icon = L.divIcon({
+      className: '',
+      html: '<div style="width:38px;height:38px;border-radius:50%;background:'+bg+
+        ';border:2.5px solid #fff;box-shadow:0 5px 14px rgba(10,18,32,.25);'+
+        'display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff;overflow:hidden">'+
+        iconHtml + '</div>',
+      iconSize: [38, 38],
+      iconAnchor: [19, 19],
+    });
+    const marker = L.marker([lat, lng], { icon }).addTo(_rubixMap);
+    marker.on('click', () => {
+      const act = pin.type === 'player' ? 'player' : pin.type === 'court' ? 'court' : 'club';
+      document.dispatchEvent(new CustomEvent('rubix-map-pin', {
+        detail: { act, id: pin.id }
+      }));
+    });
+  });
+
+  // "You are here" marker
+  L.marker([CENTER.lat, CENTER.lng], {
+    icon: L.divIcon({
+      className: '',
+      html: '<div style="width:18px;height:18px;border-radius:50%;background:#D8FF3D;'+
+        'border:3px solid #fff;box-shadow:0 0 0 2px rgba(216,255,61,.6),0 4px 14px rgba(10,18,32,.3)"></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+    })
+  }).addTo(_rubixMap);
+
+  // Leaflet needs a moment after DOM insertion
+  setTimeout(() => _rubixMap && _rubixMap.invalidateSize(), 150);
+  return _rubixMap;
+}
   return `
   <svg class="map__bg" viewBox="0 0 400 720" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
     <rect width="400" height="720" fill="#E9EEE7"/>
