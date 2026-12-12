@@ -868,6 +868,21 @@ function winPct(s){ return s.played ? Math.round(s.wins/s.played*100) : 0; }
 function stars(r){ return '<span class="star">★</span> ' + r.toFixed(1); }
 function statusDot(a){ return a === 'on' ? 'dot--on' : a === 'soon' ? 'dot--soon' : 'dot--off'; }
 
+/* ── RUBIX BADGE HELPERS ──
+   Used to render Pro Player and Coach badges inline next to names.
+   Add wherever you output a user's name: `${u.name} ${roleBadges(u)}`. */
+function roleBadges(u) {
+  if (!u) return '';
+  const out = [];
+  // Pro Player badge (gold star) — set by admin only
+  if (u.isPro) out.push('<span class="badge badge--pro" style="font-size:9px;padding:2px 7px">PRO</span>');
+  // Coach badge (purple) — any user with role: 'coach'
+  if (u.role === 'coach') out.push('<span class="badge badge--coach" style="font-size:9px;padding:2px 7px">COACH</span>');
+  // National team badge (existing)
+  if (u.isNational) out.push('<span class="badge badge--gold" style="font-size:9px;padding:2px 7px">NATIONAL</span>');
+  return out.join(' ');
+}
+
 /* -------- Avatar rendering (respects uploaded photo) -------- */
 function avatarHTML(u, cls){
   if (!u) return '<div class="av '+(cls||'')+'"></div>';
