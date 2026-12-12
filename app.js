@@ -1563,7 +1563,12 @@ function screenDiscover(){
   const items = discoverItems();
   const ai = AI.topMatches(1)[0];
   return ''+
+    return ''+
   '<div class="map">'+
+    mapSVG()+
+    '<div class="map__pins">'+pins.map(pinHTML).join('')+'</div>'+
+    '<div class="pin--me" style="left:50%;top:62%"></div>'+
+  '</div>'+
     mapSVG()+
     '<div class="map__pins">'+pins.map(pinHTML).join('')+'</div>'+
     '<div class="pin--me" style="left:50%;top:62%"></div>'+
