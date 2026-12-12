@@ -51,7 +51,33 @@ function imageToDataUrl(file, maxSize = 400) {
     reader.readAsDataURL(file);
   });
 }
+/* ── ImgBB upload helper ──
+   Free tier: 32 MB per image, ~100 images/day.
+   Get an API key at https://api.imgbb.com/ (sign up → API).
+   Replace the placeholder below with your real key. */
+const IMGBB_API_KEY = 'YOUR_IMGBB_API_KEY_HERE';
 
+async function uploadToImgBB(file, maxSize = 800) {
+  // 1. Downscale first so we never hit the 32 MB limit
+  const dataUrl = await imageToDataUrl(file, maxSize);
+  // 2. ImgBB wants base64 WITHOUT the "data:image/jpeg;base64," prefix
+  const base64 = dataUrl.split(',')[1];
+  // 3. Build multipart form and POST
+  const form = new FormData();
+  form.append('key', IMGBB_API_KEY);
+  form.append('image', base64);
+  const res = await fetch('https://api.imgbb.com/1/upload', {
+    method: 'POST',
+    body: form,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error('ImgBB upload failed: ' + (err.error?.message || res.status));
+  }
+  const json = await res.json();
+  // 4. Return the direct image URL
+  return json.data.url;
+}
 const Firebase = {
   auth: fbAuth, db: fbDb,
   currentUser: null,
