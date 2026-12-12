@@ -249,3 +249,4 @@ fbAuth.onAuthStateChanged(async (user) => {
 // Expose globally + the image helper
 window.Firebase = Firebase;
 window.imageToDataUrl = imageToDataUrl;
+window.uploadToImgBB = uploadToImgBB;
