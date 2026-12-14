@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#CCFF00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DukeTennis" />
+  <meta name="description" content="DUKETENNIS — bookings, attendance, rankings, live scores and chat for Rolider Sports Complex, Accra." />
+  <title>DUKETENNIS | Accra Tennis Club</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <!-- Leaflet (map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="style.css" />
+
+  <script>
+    // Apply saved theme before paint (prevents flash)
+    (function () {
+      try {
+        var t = localStorage.getItem('dt-theme');
+        if (!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+    })();
+  </script>
+</head>
+<body>
+  <!-- ============ AUTH SCREEN ============ -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="30" fill="#CCFF00"/><path d="M8 20c10 6 14 18 10 34M56 20c-10 6-14 18-10 34" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/></svg>
+      </div>
+      <h1>DUKETENNIS</h1>
+      <p class="subtitle">Rolider Sports Complex · Accra</p>
+      <button class="btn btn-google" id="googleSignInBtn" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        <span>Sign in with Google</span>
+      </button>
+      <details class="email-login">
+        <summary>Sign in with email (coach-created accounts)</summary>
+        <form id="emailLoginForm" class="stack">
+          <input type="email" id="loginEmail" placeholder="Email" autocomplete="email" required />
+          <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required />
+          <button class="btn btn-outline" type="submit">Sign in</button>
+          <button class="link-btn" type="button" id="resetPasswordBtn">Forgot password?</button>
+        </form>
+      </details>
+      <p class="policy-note">By continuing you agree to the booking &amp; cancellation policy: book at least 48 hours ahead, cancel at least 6 hours before your session.</p>
+    </div>
+  </section>
+
+  <!-- ============ ONBOARDING ============ -->
+  <div id="onboardingOverlay" class="overlay" hidden>
+    <div class="sheet-card">
+      <h2>Complete your profile</h2>
+      <p class="muted">Set your gender, username and (optionally) a profile picture.</p>
+      <div class="avatar-picker">
+        <div class="avatar avatar-xl" id="onboardAvatarPreview"></div>
+        <label class="btn btn-outline btn-sm" for="profilePicInput">Choose photo</label>
+        <input type="file" id="profilePicInput" accept="image/*" hidden />
+      </div>
+      <label for="genderInput">Gender</label>
+      <select id="genderInput">
+        <option value="">Select gender</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+      </select>
+      <label for="usernameInput">Username</label>
+      <input type="text" id="usernameInput" placeholder="e.g. ace_kwame" maxlength="24" autocomplete="nickname" />
+      <p id="usernameError" class="error-text" role="alert"></p>
+      <button class="btn btn-primary btn-block" id="saveUsernameBtn" type="button">Save &amp; continue</button>
+    </div>
+  </div>
+
+  <!-- ============ APP SHELL ============ -->
+  <div id="appScreen" class="app-shell" hidden>
+    <!-- Sidebar (tablet / desktop) -->
+    <aside class="sidebar" id="sideNav" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <span class="brand-ball" aria-hidden="true"></span>
+        <span class="brand-text">DUKETENNIS</span>
+      </div>
+      <nav class="sidebar-links" id="sideNavLinks"></nav>
+      <button class="side-link side-signout" id="sideSignOutBtn" type="button"></button>
+    </aside>
+
+    <div class="main-col">
+      <header class="top-bar">
+        <h2 id="pageTitle">Dashboard</h2>
+        <div class="top-actions">
+          <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Toggle dark mode"></button>
+          <button class="icon-btn bell-btn" id="topBellBtn" type="button" aria-label="Alerts"></button>
+          <button class="avatar-btn" id="topAvatarBtn" type="button" aria-label="My profile"></button>
+        </div>
+      </header>
+      <main id="mainContent" class="main-content"></main>
+    </div>
+  </div>
+
+  <!-- Bottom nav (phones) -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation" hidden></nav>
+
+  <!-- "More" sheet (phones) -->
+  <div id="moreSheet" class="overlay overlay-bottom" hidden>
+    <div class="more-sheet">
+      <div class="sheet-handle"></div>
+      <div class="more-grid" id="moreGrid"></div>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+  <!-- Libraries -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
